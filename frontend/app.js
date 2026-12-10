@@ -1,143 +1,154 @@
-
-const API = "/api/capsules";
-
-let capsules = [];
-let currentView = "home";
-
 document.addEventListener("DOMContentLoaded", () => {
 
-    const $ = id => document.getElementById(id);
+    const API = "/api/capsules";
 
-    const modal = $("create-modal");
-    const form = $("capsule-form");
-    const toast = $("toast");
+    let capsules = [];
+    let currentView = "home";
 
-    const showToast = message => {
-        toast.textContent = message;
-        toast.classList.add("show");
+    const homeView = document.getElementById("home-view");
+    const listView = document.getElementById("list-view");
+    const modal = document.getElementById("create-modal");
+    const form = document.getElementById("capsule-form");
 
-        setTimeout(() => toast.classList.remove("show"), 3000);
-    };
+    const recentGrid = document.getElementById("recent-grid");
+    const allGrid = document.getElementById("all-grid");
+    const toast = document.getElementById("toast");
 
-    const escapeHTML = value =>
-        String(value).replace(/[&<>"']/g, char => ({
+    // Escape HTML to safely display capsule content
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
         })[char]);
+    }
 
-    // GET CAPSULES FROM C++ BACKEND
+    // Toast notification
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 3000);
+    }
+
+    // Load capsules from C++ backend
     async function loadCapsules() {
         try {
             const response = await fetch(API);
 
-            if (!response.ok)
-                throw new Error("Backend could not load capsules");
+            if (!response.ok) {
+                throw new Error("Could not load capsules");
+            }
 
             capsules = await response.json();
+
             displayCapsules();
 
         } catch (error) {
-            console.error("GET ERROR:", error);
-            showToast("Backend connection failed!");
+            console.error("Loading error:", error);
+            showToast("Could not connect to the server!");
         }
     }
 
-    // CREATE CAPSULE CARD
-    function createCard(c) {
-        const icons = {
-            Text: "✉",
-            Goal: "✧",
-            Memory: "♡"
-        };
+    // Create a capsule card
+    function createCard(capsule) {
+
+        const unlocked = capsule.unlocked;
 
         return `
-        <article class="capsule-card">
+            <div class="capsule-card">
 
-            <div class="card-top">
-                <span class="card-type">
-                    ${icons[c.type] || "✦"}
-                    ${escapeHTML(c.type)}
-                </span>
+                <div class="card-top">
+                    <span class="type-chip ${escapeHTML(capsule.type)}">
+                        ${escapeHTML(capsule.type)}
+                    </span>
 
-                <span class="card-status ${c.unlocked ? "unlocked" : "locked"}">
-                    ${c.unlocked ? "♡ Ready to open" : "◷ Still sealed"}
-                </span>
-            </div>
+                    <span class="status">
+                        ${unlocked ? "♡ Ready to open" : "◷ Still sealed"}
+                    </span>
+                </div>
 
-            <h3>${escapeHTML(c.title)}</h3>
+                <h4>${escapeHTML(capsule.title)}</h4>
 
-            <p class="card-message">
-                ${escapeHTML(c.message)}
-            </p>
+                <p>${escapeHTML(capsule.message)}</p>
 
-            <div class="card-date">
-                Created: ${escapeHTML(c.creationDate)}
-            </div>
+                <div class="card-foot">
 
-            <div class="card-date">
-                Unlock date: ${escapeHTML(c.unlockDate)}
-            </div>
+                    <span>Unlock: ${escapeHTML(capsule.unlockDate)}</span>
 
-            <div class="card-actions">
+                    <span>
+                        <button
+                            data-action="open"
+                            data-id="${escapeHTML(capsule.id)}">
+                            Open
+                        </button>
 
-                ${c.unlocked ? `
-                    <button class="primary small"
-                        data-action="open"
-                        data-id="${c.id}">
-                        Open capsule ♡
-                    </button>
-                ` : `
-                    <span class="sealed-label">Keep it safe ✦</span>
-                `}
+                        <button
+                            data-action="delete"
+                            data-id="${escapeHTML(capsule.id)}">
+                            Delete
+                        </button>
+                    </span>
 
-                <button class="delete-button"
-                    data-action="delete"
-                    data-id="${c.id}">
-                    Delete
-                </button>
+                </div>
 
             </div>
-        </article>`;
+        `;
     }
 
-    // DISPLAY CAPSULES
+    // Display capsules and update statistics
     function displayCapsules() {
+
+        const total = capsules.length;
 
         const unlocked = capsules.filter(c => c.unlocked);
         const locked = capsules.filter(c => !c.unlocked);
 
-        $("total-count").textContent = capsules.length;
-        $("locked-count").textContent = locked.length;
-        $("open-count").textContent = unlocked.length;
+        document.getElementById("total-count").textContent = total;
+        document.getElementById("locked-count").textContent = locked.length;
+        document.getElementById("open-count").textContent = unlocked.length;
 
-        $("recent-grid").innerHTML = capsules.length
-            ? [...capsules].reverse().slice(0, 3).map(createCard).join("")
-            : `<p class="empty-state">
-                No capsules yet. Create your first little memory!
-               </p>`;
+        const recent = [...capsules].reverse().slice(0, 3);
 
-        let visible = capsules;
+        recentGrid.innerHTML = recent.length
+            ? recent.map(createCard).join("")
+            : `<div class="empty">
+                    <b>Nothing here just yet ♡</b>
+                    Create your first time capsule!
+               </div>`;
 
-        if (currentView === "locked") visible = locked;
-        if (currentView === "unlocked") visible = unlocked;
+        let visibleCapsules = capsules;
+
+        if (currentView === "locked") {
+            visibleCapsules = locked;
+        }
+
+        if (currentView === "unlocked") {
+            visibleCapsules = unlocked;
+        }
 
         if (currentView !== "home") {
-            $("all-grid").innerHTML = visible.length
-                ? [...visible].reverse().map(createCard).join("")
-                : `<p class="empty-state">Nothing here just yet ♡</p>`;
+
+            allGrid.innerHTML = visibleCapsules.length
+                ? [...visibleCapsules].reverse().map(createCard).join("")
+                : `<div class="empty">
+                        <b>No capsules found ♡</b>
+                        Your collection is waiting for memories.
+                   </div>`;
         }
     }
 
-    // NAVIGATION
+    // Change page view
     function changeView(view) {
 
         currentView = view;
 
-        $("home-view").classList.toggle("hidden", view !== "home");
-        $("list-view").classList.toggle("hidden", view === "home");
+        homeView.classList.toggle("hidden", view !== "home");
+        listView.classList.toggle("hidden", view === "home");
 
         document.querySelectorAll(".nav").forEach(button => {
             button.classList.toggle(
@@ -153,23 +164,25 @@ document.addEventListener("DOMContentLoaded", () => {
             unlocked: ["THE MOMENT HAS ARRIVED", "Ready to open."]
         };
 
-        $("eyebrow").textContent = titles[view][0];
-        $("page-title").textContent = titles[view][1];
-        $("list-title").textContent = titles[view][1];
-
         const descriptions = {
             all: "Everything you've saved, in one place.",
-            locked: "These little memories are waiting for their day.",
-            unlocked: "Your capsules are ready to be opened."
+            locked: "These memories are waiting for their moment.",
+            unlocked: "The moment has finally arrived."
         };
 
-        $("list-description").textContent =
+        document.getElementById("eyebrow").textContent =
+            titles[view][0];
+
+        document.getElementById("page-title").textContent =
+            titles[view][1];
+
+        document.getElementById("list-description").textContent =
             descriptions[view] || "";
 
         displayCapsules();
     }
 
-    // MODAL
+    // Open and close modal
     function openModal() {
         modal.classList.remove("hidden");
     }
@@ -178,38 +191,90 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.classList.add("hidden");
     }
 
-    // UPDATE TYPE SELECTION
-    function updateTypeSelection() {
-        document.querySelectorAll(".type-option").forEach(option => {
-            const radio = option.querySelector('input[type="radio"]');
+    // Open capsule
+    function openCapsule(id) {
 
-            option.classList.toggle("selected", radio.checked);
-        });
-    }
+        const capsule = capsules.find(
+            c => String(c.id) === String(id)
+        );
 
-    // CREATE CAPSULE - POST REQUEST TO C++ BACKEND
-    form.addEventListener("submit", async event => {
+        if (!capsule) return;
 
-        event.preventDefault();
-
-        const selectedType =
-            document.querySelector('input[name="type"]:checked');
-
-        if (!selectedType) {
-            showToast("Select a capsule type!");
+        if (!capsule.unlocked) {
+            showToast("This capsule is still sealed! ♡");
             return;
         }
 
-        const title = $("title").value.trim();
-        const message = $("message").value.trim();
-        const unlockDate = $("unlock").value;
+        alert(
+            "♡ " + capsule.title +
+            "\n\n" + capsule.message
+        );
+    }
 
-        if (!title || !message || !unlockDate) {
-            showToast("Please complete all fields!");
+    // Delete capsule
+    async function deleteCapsule(id) {
+
+        if (!confirm("Are you sure you want to delete this capsule?")) {
             return;
         }
 
         try {
+
+            const response = await fetch(
+                `${API}/${encodeURIComponent(id)}`,
+                { method: "DELETE" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Delete failed");
+            }
+
+            showToast("Capsule deleted successfully!");
+
+            await loadCapsules();
+
+        } catch (error) {
+            console.error("Delete error:", error);
+            showToast("Could not delete capsule!");
+        }
+    }
+
+    // Create capsule
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const selectedType = document.querySelector(
+            'input[name="type"]:checked'
+        );
+
+        if (!selectedType) {
+            showToast("Please choose a capsule type!");
+            return;
+        }
+
+        const type = selectedType.value;
+
+        const title = document.getElementById("title").value.trim();
+
+        const message = document.getElementById("message").value.trim();
+
+        const unlockDate = document.getElementById("unlock").value;
+
+        if (!title || !message || !unlockDate) {
+            showToast("Please fill in all the fields!");
+            return;
+        }
+
+        const submitButton = form.querySelector(
+            'button[type="submit"]'
+        );
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Sealing...";
+
+        try {
+
             const response = await fetch(API, {
                 method: "POST",
 
@@ -218,137 +283,129 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
 
                 body: JSON.stringify({
-                    type: selectedType.value,
+                    type: type,
                     title: title,
                     message: message,
                     unlockDate: unlockDate
                 })
             });
 
-            const result = await response.json();
-
             if (!response.ok) {
-                throw new Error(result.error || "Creation failed");
+                const errorText = await response.text();
+                throw new Error(errorText || "Could not save capsule");
             }
 
-            showToast("Your capsule has been sealed! ♡");
-
             form.reset();
-
-            document.querySelector(
-                'input[name="type"][value="Text"]'
-            ).checked = true;
 
             updateTypeSelection();
             closeModal();
 
+            showToast("Your capsule has been sealed! ♡");
+
             await loadCapsules();
-            changeView("all");
 
         } catch (error) {
-            console.error("POST ERROR:", error);
-            showToast(error.message || "Could not create capsule!");
+
+            console.error("Create error:", error);
+            showToast("Could not save capsule!");
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Seal my capsule ♡";
         }
     });
 
-    // DELETE CAPSULE
-    async function deleteCapsule(id) {
+    // Update selected capsule type
+    function updateTypeSelection() {
 
-        if (!confirm("Are you sure you want to delete this capsule?"))
-            return;
+        document.querySelectorAll(".type-option").forEach(option => {
 
-        try {
-            const response = await fetch(`${API}/${id}`, {
-                method: "DELETE"
-            });
+            const radio = option.querySelector("input");
 
-            if (!response.ok)
-                throw new Error("Delete failed");
-
-            showToast("Capsule deleted successfully!");
-
-            await loadCapsules();
-
-        } catch (error) {
-            console.error("DELETE ERROR:", error);
-            showToast("Could not delete capsule!");
-        }
+            option.classList.toggle(
+                "selected",
+                radio.checked
+            );
+        });
     }
 
-    // OPEN CAPSULE
-    function openCapsule(id) {
+    // Navigation buttons
+    document.querySelectorAll("[data-view]").forEach(button => {
 
-        const c = capsules.find(item => item.id === id);
+        button.addEventListener("click", () => {
+            changeView(button.dataset.view);
+        });
 
-        if (!c) return;
+    });
 
-        if (!c.unlocked) {
-            showToast("This capsule is still sealed!");
-            return;
+    // Create buttons
+    document.getElementById("new-top")
+        .addEventListener("click", openModal);
+
+    document.getElementById("hero-create")
+        .addEventListener("click", openModal);
+
+    document.getElementById("new-list")
+        .addEventListener("click", openModal);
+
+    // Close buttons
+    document.getElementById("close-modal")
+        .addEventListener("click", closeModal);
+
+    document.getElementById("cancel")
+        .addEventListener("click", closeModal);
+
+    // Close modal when clicking outside the card
+    modal.addEventListener("click", event => {
+
+        if (event.target === modal) {
+            closeModal();
         }
 
-        alert(
-            "♡ " + c.title +
-            "\n\n" + c.message +
-            "\n\nCreated: " + c.creationDate
-        );
-    }
+    });
 
-    // ALL BUTTON EVENTS
+    // Capsule card actions
     document.addEventListener("click", event => {
 
-        const button = event.target.closest("button");
+        const button = event.target.closest("[data-action]");
 
         if (!button) return;
 
-        if (button.dataset.view) {
-            changeView(button.dataset.view);
-            return;
+        const id = button.dataset.id;
+
+        if (button.dataset.action === "open") {
+            openCapsule(id);
         }
 
-        if (button.id === "new-top" ||
-            button.id === "hero-create" ||
-            button.id === "new-list") {
-            openModal();
-            return;
+        if (button.dataset.action === "delete") {
+            deleteCapsule(id);
         }
 
-        if (button.id === "close-modal" ||
-            button.id === "cancel") {
-            closeModal();
-            return;
-        }
-
-        const action = button.dataset.action;
-        const id = Number(button.dataset.id);
-
-        if (action === "open") openCapsule(id);
-        if (action === "delete") deleteCapsule(id);
     });
 
-    // CLOSE MODAL BY CLICKING OUTSIDE
-    modal.addEventListener("click", event => {
-        if (event.target === modal) closeModal();
-    });
-
-    // TYPE RADIO BUTTONS
+    // Update capsule type selection
     document.querySelectorAll('input[name="type"]').forEach(radio => {
+
         radio.addEventListener("change", updateTypeSelection);
+
     });
 
-    // MINIMUM UNLOCK DATE
+    // Set minimum unlock date to today
+    const unlockInput = document.getElementById("unlock");
+
     const today = new Date();
 
-    $("unlock").min = [
+    const localToday = [
         today.getFullYear(),
         String(today.getMonth() + 1).padStart(2, "0"),
         String(today.getDate()).padStart(2, "0")
     ].join("-");
 
-    // INITIALISE
+    unlockInput.min = localToday;
+
+    // Start application
     updateTypeSelection();
     loadCapsules();
-
-    console.log("TimeCapsule frontend connected!");
 
 });

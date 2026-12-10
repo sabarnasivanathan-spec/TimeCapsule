@@ -6,324 +6,209 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TimeCapsule — Keep a little piece of today</title>
 
-    <link rel="stylesheet" href="style.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
 </head>
 
 <body>
 
-<div class="app-container">
+<div class="app-shell">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
+        <a href="#" class="brand">
+            <span class="brand-icon">✳</span>
+            <span>time<span class="brand-light">capsule</span></span>
+        </a>
 
-        <div class="brand">
-            <span class="brand-icon">✧</span>
-            <h2>TimeCapsule</h2>
-        </div>
+        <p class="side-label">WORKSPACE</p>
 
-        <p class="sidebar-label">YOUR SPACE</p>
-
-        <nav class="navigation">
-
-            <button class="nav active" data-view="home">
-                ♡ Overview
-            </button>
-
-            <button class="nav" data-view="all">
-                ✉ My capsules
-            </button>
-
-            <button class="nav" data-view="locked">
-                ◷ Still sealed
-            </button>
-
-            <button class="nav" data-view="unlocked">
-                ✧ Ready to open
-            </button>
-
-        </nav>
+        <button class="nav active" data-view="home">⌂ <span>Overview</span></button>
+        <button class="nav" data-view="all">▤ <span>My capsules</span></button>
+        <button class="nav" data-view="locked">◷ <span>Still sealed</span></button>
+        <button class="nav" data-view="unlocked">♡ <span>Ready to open</span></button>
 
         <div class="sidebar-bottom">
-            <p>Little moments.</p>
-            <p>Lasting memories. ♡</p>
-        </div>
+            <div class="mini-note">
+                <div class="sparkle">✦</div>
+                <b>A note to your future self</b>
+                <p>Little moments become big memories.</p>
+            </div>
 
+            <div class="profile">
+                <div class="avatar">Y</div>
+                <div>
+                    <b>Your little corner</b>
+                    <small>Personal memory vault</small>
+                </div>
+            </div>
+        </div>
     </aside>
 
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
+    <main class="main">
 
         <header class="topbar">
             <div>
-                <span class="topbar-label">YOUR LITTLE CORNER OF TIME</span>
+                <div class="eyebrow" id="eyebrow">YOUR PERSONAL MEMORY VAULT</div>
+                <h1 id="page-title">Good things take time.</h1>
             </div>
-
-            <button id="new-top" class="primary">
-                + New capsule
-            </button>
+            <button class="primary" id="new-top">＋ Create a capsule</button>
         </header>
 
-
-        <!-- HOME VIEW -->
+        <!-- OVERVIEW -->
         <section id="home-view">
 
             <div class="hero">
+                <div class="hero-copy">
+                    <span class="pill">✦ A LITTLE TIME TRAVEL</span>
 
-                <div class="hero-content">
+                    <h2>Save today.<br><em>Meet it tomorrow.</em></h2>
 
-                    <p class="eyebrow" id="eyebrow">
-                        YOUR PERSONAL MEMORY VAULT
+                    <p>
+                        Capture a thought, a dream, or a moment you never
+                        want to lose. Seal it away and let time do its thing.
                     </p>
 
-                    <h1 id="page-title">
-                        Good things take time.
-                    </h1>
-
-                    <p class="hero-description">
-                        Save a little piece of today.
-                        Let your future self discover it.
-                    </p>
-
-                    <button id="hero-create" class="primary">
-                        Create your first capsule ♡
+                    <button class="primary" id="hero-create">
+                        Create your first capsule →
                     </button>
-
                 </div>
 
-                <div class="hero-decoration">
-                    ✧
-                </div>
+                <div class="hero-art">
+                    <div class="sun"></div>
+                    <div class="orbit orbit1"></div>
+                    <div class="orbit orbit2"></div>
 
-            </div>
-
-
-            <!-- STATISTICS -->
-            <div class="stats-container">
-
-                <div class="stat-card">
-                    <span class="stat-icon">✉</span>
-                    <p>Total capsules</p>
-                    <h2 id="total-count">0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <span class="stat-icon">◷</span>
-                    <p>Still sealed</p>
-                    <h2 id="locked-count">0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <span class="stat-icon">♡</span>
-                    <p>Ready to open</p>
-                    <h2 id="open-count">0</h2>
-                </div>
-
-            </div>
-
-
-            <!-- RECENT CAPSULES -->
-            <section class="capsules-section">
-
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">YOUR COLLECTION</p>
-                        <h2>Recently saved</h2>
+                    <div class="envelope">
+                        <div class="env-flap"></div>
+                        <div class="seal">✳</div>
                     </div>
 
-                    <button class="text-button" data-view="all">
-                        View all →
-                    </button>
+                    <div class="floating f1">a memory<br>for later ♡</div>
+                    <div class="floating f2">open when<br>the time is right</div>
+                </div>
+            </div>
+
+            <div class="section-head">
+                <div>
+                    <div class="eyebrow">YOUR COLLECTION</div>
+                    <h3>A few things you've tucked away</h3>
+                </div>
+                <button class="text-button" data-view="all">See all →</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-icon lilac">▤</span>
+                    <div>
+                        <strong id="total-count">0</strong>
+                        <small>Total capsules</small>
+                    </div>
                 </div>
 
-                <div id="recent-grid" class="capsule-grid">
-                    <p class="empty-state">
-                        Loading your memories...
-                    </p>
+                <div class="stat-card">
+                    <span class="stat-icon peach">◷</span>
+                    <div>
+                        <strong id="locked-count">0</strong>
+                        <small>Still sealed</small>
+                    </div>
                 </div>
 
-            </section>
+                <div class="stat-card">
+                    <span class="stat-icon mint">♡</span>
+                    <div>
+                        <strong id="open-count">0</strong>
+                        <small>Ready to open</small>
+                    </div>
+                </div>
+            </div>
+
+            <div id="recent-grid" class="capsule-grid"></div>
 
         </section>
 
-
-        <!-- LIST VIEW -->
+        <!-- CAPSULE LIST -->
         <section id="list-view" class="hidden">
 
-            <div class="list-heading">
-                <p class="eyebrow" id="eyebrow-list">
-                    YOUR COLLECTION
-                </p>
-
-                <h1 id="list-title">My capsules</h1>
-
-                <p id="list-description">
-                    Everything you've saved, in one place.
-                </p>
-
-                <button id="new-list" class="primary">
-                    + Create capsule
-                </button>
+            <div class="filter-row">
+                <p id="list-description">Everything you've saved, in one place.</p>
+                <button class="primary small" id="new-list">＋ New capsule</button>
             </div>
 
-            <div id="all-grid" class="capsule-grid">
-                <p class="empty-state">
-                    Your capsules will appear here.
-                </p>
-            </div>
+            <div id="all-grid" class="capsule-grid"></div>
 
         </section>
 
     </main>
-
 </div>
 
-
 <!-- CREATE CAPSULE MODAL -->
-<div id="create-modal" class="modal hidden">
+<div class="modal hidden" id="create-modal">
 
-    <div class="modal-content">
+    <div class="modal-card">
 
-        <div class="modal-header">
+        <button class="close" id="close-modal">×</button>
 
-            <div>
-                <p class="eyebrow">A LITTLE SOMETHING FOR LATER</p>
-                <h2>Create a time capsule</h2>
-            </div>
+        <div class="eyebrow">MAKE A LITTLE TIME CAPSULE</div>
 
-            <button id="close-modal" class="close-button">
-                ×
-            </button>
+        <h2>Create a time capsule</h2>
 
-        </div>
-
+        <p class="modal-sub">
+            Write something today-you wants future-you to remember.
+        </p>
 
         <form id="capsule-form">
 
-            <!-- CAPSULE TYPE -->
-            <label class="form-label">Choose your capsule type</label>
+            <label>Choose your capsule type</label>
 
             <div class="type-options">
 
                 <label class="type-option selected">
-                    <input
-                        type="radio"
-                        name="type"
-                        value="Text"
-                        checked
-                    >
-                    <span class="type-icon">✉</span>
-                    <span>Text</span>
+                    <input type="radio" name="type" value="Text" checked>
+                    <span>✉</span>
+                    <b>Letter</b>
+                    <small>A message to later</small>
                 </label>
 
                 <label class="type-option">
-                    <input
-                        type="radio"
-                        name="type"
-                        value="Goal"
-                    >
-                    <span class="type-icon">✧</span>
-                    <span>Goal</span>
+                    <input type="radio" name="type" value="Goal">
+                    <span>✧</span>
+                    <b>Dream</b>
+                    <small>A goal for the future</small>
                 </label>
 
                 <label class="type-option">
-                    <input
-                        type="radio"
-                        name="type"
-                        value="Memory"
-                    >
-                    <span class="type-icon">♡</span>
-                    <span>Memory</span>
+                    <input type="radio" name="type" value="Memory">
+                    <span>♡</span>
+                    <b>Memory</b>
+                    <small>A moment to keep</small>
                 </label>
 
             </div>
 
+            <label for="title">Give it a title</label>
+            <input id="title" type="text" maxlength="80"
+                   placeholder="e.g. A letter to my future self" required>
 
-            <!-- TITLE -->
-            <div class="form-group">
+            <label for="message">Your message</label>
+            <textarea id="message" rows="5"
+                      placeholder="Write something worth remembering..."
+                      required></textarea>
 
-                <label class="form-label" for="title">
-                    Give your capsule a title
-                </label>
+            <label for="unlock">When should this capsule unlock?</label>
+            <input id="unlock" type="date" required>
 
-                <input
-                    type="text"
-                    id="title"
-                    placeholder="A letter to my future self..."
-                    required
-                >
-
-            </div>
-
-
-            <!-- MESSAGE -->
-            <div class="form-group">
-
-                <label class="form-label" for="message">
-                    Your message
-                </label>
-
-                <textarea
-                    id="message"
-                    rows="5"
-                    placeholder="Write something worth remembering..."
-                    required
-                ></textarea>
-
-            </div>
-
-
-            <!-- UNLOCK DATE -->
-            <div class="form-group">
-
-                <label class="form-label" for="unlock">
-                    When should this capsule unlock?
-                </label>
-
-                <input
-                    type="date"
-                    id="unlock"
-                    required
-                >
-
-            </div>
-
-
-            <!-- FORM BUTTONS -->
-            <div class="modal-actions">
-
-                <button
-                    type="button"
-                    id="cancel"
-                    class="secondary"
-                >
-                    Cancel
-                </button>
-
-                <button
-                    type="submit"
-                    class="primary"
-                >
-                    Seal my capsule ♡
-                </button>
-
+            <div class="form-actions">
+                <button type="button" class="secondary" id="cancel">Cancel</button>
+                <button type="submit" class="primary">Seal my capsule ♡</button>
             </div>
 
         </form>
-
     </div>
-
 </div>
 
-
-<!-- NOTIFICATION -->
 <div id="toast" class="toast"></div>
 
 </body>
